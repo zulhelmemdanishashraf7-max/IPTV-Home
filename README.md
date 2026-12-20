@@ -30,12 +30,35 @@ A simple, clean IPTV player that runs entirely in your browser. No install, no a
 
 ## How to use
 
-1. Open the live demo, or download `index.html` and open it in Chrome, Edge, Firefox, or Safari.
-2. Wait a few seconds for the channel list to load, then tap a channel card to watch.
-3. To add your own: tap **⚙ Settings**.
-   - **Add a channel:** paste a stream link, then choose **Play only** or **Save & play**.
-   - **Playlist:** paste an M3U link or choose a file, then tap **Load playlist**.
-   - **My channels:** play or delete the links you saved.
+### Watch TV
+1. Open the [live demo](https://zulhelmemdanishashraf7-max.github.io/IPTV-Home/) in Chrome, Edge, Firefox, or Safari. On Android you can use the app instead (see below).
+2. Wait a few seconds. The channel list loads and the channels appear as cards.
+3. Tap a channel card. The full-screen player opens and starts playing.
+4. Tap **← Back** (or press Esc) to return to the homepage.
+
+### Find channels
+- Type in the **search box** at the top to find a channel by name.
+- Tap a **category chip** (News, Sports, Movies…) to see only that group.
+- Tap the **♥ Favorite** button in the player to save a channel. Favorites and recently watched show as rows on the homepage.
+
+### Add your own channel
+1. Tap **⚙ Settings**.
+2. Under **Add a channel**, paste a direct stream link (usually ending in `.m3u8`) and optionally give it a name.
+3. Tap **Play only** to watch it once, or **Save & play** to keep it in **My channels**.
+4. To remove a saved channel, open Settings and tap **Delete** next to it.
+
+### Load a different playlist
+1. Tap **⚙ Settings**.
+2. Under **Playlist**, paste an M3U / M3U8 link, or tap **Choose file** to upload one from your device.
+3. Tap **Load playlist**. The homepage updates with the new channels.
+
+### On Android
+Install the app from the [latest release](https://github.com/zulhelmemdanishashraf7-max/IPTV-Home/releases/tag/apk-latest) (see the section below). It works the same way as the website.
+
+### If a channel won't play
+- Try another channel. Free streams often go offline or block other sites.
+- Check that the link is a real stream, not a website address.
+- Check your internet connection.
 
 ## Android app (APK)
 
