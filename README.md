@@ -1,10 +1,53 @@
-# IPTV Home
+# 📺 IPTV Home
 
-A simple, clean IPTV player that runs in the browser (single `index.html`).
+A simple, clean IPTV player that runs entirely in your browser. No install, no account, no server: just one `index.html` file.
 
-- Load any M3U/M3U8 playlist by link or file
-- Add a direct stream URL (.m3u8, .mp4, .webm) and save it to My channels
-- Search, category chips, favorites, recently watched
-- HLS playback via hls.js
+**Live demo:** https://zulhelmemdanishashraf7-max.github.io/IPTV-Home/
 
-Open `index.html` in Chrome, Edge, Firefox or Safari. Use only streams you are allowed to watch.
+![Home](screenshots/home.png)
+
+## Features
+
+- **Clean homepage:** a hero banner for the channel you watched last, category chips, and rows of channel cards with logos.
+- **Load any playlist:** paste an M3U / M3U8 link or upload a playlist file. It loads a free Malaysia channel list by default.
+- **Watch from a URL:** paste a direct stream link (`.m3u8`, `.mp4`, `.webm`) and play it right away, or save it to **My channels**.
+- **Search and filter:** find channels by name, or tap a category chip to see only that group.
+- **Favorites and recently watched:** saved in your browser, so they're still there next time.
+- **Full-screen player:** HLS playback through [hls.js](https://github.com/video-dev/hls.js), with a strip of more channels from the same group and a clear message when a stream is offline.
+- **Works on phone and computer:** the layout adjusts to any screen size.
+
+## Screenshots
+
+| Search | Settings |
+|---|---|
+| ![Search](screenshots/search.png) | ![Settings](screenshots/settings.png) |
+
+| Mobile home | Mobile settings |
+|---|---|
+| <img src="screenshots/mobile-home.png" width="260"> | <img src="screenshots/mobile-settings.png" width="260"> |
+
+*Screenshots use demo channel names for illustration.*
+
+## How to use
+
+1. Open the live demo, or download `index.html` and open it in Chrome, Edge, Firefox, or Safari.
+2. Wait a few seconds for the channel list to load, then tap a channel card to watch.
+3. To add your own: tap **⚙ Settings**.
+   - **Add a channel:** paste a stream link, then choose **Play only** or **Save & play**.
+   - **Playlist:** paste an M3U link or choose a file, then tap **Load playlist**.
+   - **My channels:** play or delete the links you saved.
+
+## Tips and limits
+
+- A stream link must be the real video stream (usually ending in `.m3u8`), not a website address.
+- Many free channels go offline or block other sites from playing them. If one doesn't play, try another.
+- On the live demo (https), only https streams can play. Open the file locally if you need http streams.
+- Raw `.ts`, RTMP, and `udp://` links can't play in a browser.
+
+## Built with
+
+Plain HTML, CSS, and JavaScript, plus [hls.js](https://github.com/video-dev/hls.js) for HLS streams.
+
+## Legal note
+
+This app doesn't include or provide any channels. Only use streams and playlists you are allowed to watch.
