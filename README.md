@@ -37,6 +37,16 @@ A simple, clean IPTV player that runs entirely in your browser. No install, no a
    - **Playlist:** paste an M3U link or choose a file, then tap **Load playlist**.
    - **My channels:** play or delete the links you saved.
 
+## Android app (APK)
+
+GitHub builds an Android APK automatically from this repo (Capacitor + GitHub Actions).
+
+1. Open the **Releases** page of this repo and download `IPTV-Home.apk` from the **IPTV Home APK (latest)** release. You can also find it under **Actions → Build APK → Artifacts**.
+2. Open the file on your Android phone and allow installing from this source when asked.
+3. Open **IPTV Home**. It works like the website.
+
+The APK is rebuilt each time `index.html` changes on `main`. It is a debug build, so Android may show a warning when installing.
+
 ## Tips and limits
 
 - A stream link must be the real video stream (usually ending in `.m3u8`), not a website address.
