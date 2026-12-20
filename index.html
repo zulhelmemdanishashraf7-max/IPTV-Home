@@ -216,7 +216,7 @@ function play(c){
     hls.on(Hls.Events.MANIFEST_PARSED,()=>$('msg').textContent='Playing');
     hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal){
       hls.destroy();hls=null;v.src=c.url;v.play().catch(()=>{});
-      $('msg').textContent='Trying direct playback… if nothing shows, the stream is offline or blocked.';
+      $('msg').textContent='Can’t play this link. It may be offline or blocked, or it may be a playlist or website instead of a video stream (use Settings → Playlist for playlists).';
     }});
   }else{v.src=c.url;$('msg').textContent='Playing'}
   v.play().catch(()=>{});
@@ -275,17 +275,29 @@ function streamFromInput(){
   if(!n){try{n=new URL(u).hostname}catch(e){n='My channel'}}
   return{name:n,url:u,logo:'',group:'My channels'};
 }
-$('playonly').onclick=()=>{
+async function looksLikePlaylist(u){
+  if(/\.m3u(\?|$)/i.test(u))return true;
+  if(!/\.m3u8(\?|$)/i.test(u))return false;
+  try{
+    const r=await fetch(u);const rd=r.body.getReader();let t='',n=0;
+    while(n<150000){const x=await rd.read();if(x.done)break;n+=x.value.length;t+=new TextDecoder().decode(x.value)}
+    rd.cancel().catch(()=>{});
+    return t.includes('#EXTINF')&&!t.includes('#EXT-X-');
+  }catch(e){return false}
+}
+async function addStream(save){
   const c=streamFromInput();if(!c)return;
+  if(await looksLikePlaylist(c.url)){
+    $('url').value=c.url;$('dlg').classList.remove('show');load();return;
+  }
+  if(save){
+    mine=[c,...mine.filter(m=>m.url!==c.url)];store.set('mine',mine);
+    chans=[...mine,...base];$('surl').value='';$('sname').value='';
+  }
   $('dlg').classList.remove('show');play(c);
-};
-$('saveplay').onclick=()=>{
-  const c=streamFromInput();if(!c)return;
-  mine=[c,...mine.filter(m=>m.url!==c.url)];store.set('mine',mine);
-  chans=[...mine,...base];
-  $('surl').value='';$('sname').value='';
-  $('dlg').classList.remove('show');play(c);
-};
+}
+$('playonly').onclick=()=>addStream(false);
+$('saveplay').onclick=()=>addStream(true);
 $('del').onclick=()=>{
   mine=mine.filter(m=>m.url!==cur.url);store.set('mine',mine);
   chans=[...mine,...base];$('back').click();
