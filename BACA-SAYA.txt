@@ -10,5 +10,8 @@ Untuk telefon: klik  Mula-IPTV-Telefon.bat , lihat alamat "Telefon (WiFi sama)" 
 kemudian buka alamat itu di pelayar telefon (telefon dan komputer mesti pada WiFi yang sama).
 Jika Windows bertanya tentang firewall, pilih Benarkan pada rangkaian peribadi.
 
+Jika saluran tak boleh dimainkan: klik dua kali  Semak-Saluran.bat . Ia menguji setiap saluran dari komputer anda
+dan memaparkan BOLEH / DITOLAK / GAGAL SAMBUNG. Hantar keputusannya kepada saya.
+
 Nota: komputer mesti menggunakan IP Malaysia. Strim percuma boleh luar talian pada bila-bila masa.
 Tutup tetingkap hitam untuk berhenti.

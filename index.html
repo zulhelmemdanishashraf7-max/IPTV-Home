@@ -84,6 +84,7 @@ video{flex:1;min-height:0;width:100%;background:#000}
 <nav>
   <div class="logo"><i></i>TV Malaysia</div>
   <div class="search"><input id="q" type="text" placeholder="Cari saluran…" ></div>
+  <span id="px" style="display:none;color:#4ade80;font-size:13px;white-space:nowrap">● Proksi aktif</span>
   <button class="btn" id="set">⚙ Tetapan</button>
 </nav>
 <div class="wrap" id="home"></div>
@@ -243,8 +244,9 @@ function play(c){
     hls=new Hls();hls.loadSource(src);hls.attachMedia(v);
     hls.on(Hls.Events.MANIFEST_PARSED,()=>$('msg').textContent='Sedang dimainkan');
     hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal){
+      const det=d.details+(d.response&&d.response.code?' '+d.response.code:'');
       hls.destroy();hls=null;v.src=src;v.play().catch(()=>{});
-      $('msg').textContent=(proxyOK&&c.ref)?'Strim tidak dapat dimainkan walaupun melalui proksi. Ia mungkin luar talian atau hanya boleh ditonton dengan IP Malaysia.':c.hdr?'Saluran ini memerlukan pengepala khas daripada penyedia, jadi ia mungkin tidak boleh dimainkan dalam pelayar web. Cuba saluran lain atau aplikasi IPTV yang menyokong pengepala.':'Pautan tidak dapat dimainkan. Siaran mungkin luar talian atau pautan bukan strim video. Untuk senarai M3U, gunakan Tetapan → Senarai saluran Malaysia.';
+      $('msg').textContent=(proxyOK&&c.ref)?'Strim tidak dapat dimainkan walaupun melalui proksi ('+det+'). Lihat tetingkap hitam Mula-IPTV: DITOLAK 403 bermaksud ditolak (cuba IP Malaysia), GAGAL SAMBUNG bermaksud rangkaian disekat atau pelayan mati.':(!proxyOK&&c.ref)?'Saluran ini perlu dibuka melalui Mula-IPTV.bat (versi komputer dengan proksi). Laman web dan APK tidak boleh memainkannya.':c.hdr?'Saluran ini memerlukan pengepala khas daripada penyedia, jadi ia mungkin tidak boleh dimainkan dalam pelayar web. Cuba saluran lain atau aplikasi IPTV yang menyokong pengepala.':'Pautan tidak dapat dimainkan. Siaran mungkin luar talian atau pautan bukan strim video. Untuk senarai M3U, gunakan Tetapan → Senarai saluran Malaysia.';
     }});
   }else{v.src=src;$('msg').textContent='Sedang dimainkan'}
   v.play().catch(()=>{});
@@ -357,7 +359,7 @@ $('del').onclick=()=>{
   rebuild();$('back').click();
 };
 let proxyOK=false;
-fetch('/__ping').then(r=>r.text()).then(t=>{proxyOK=t.trim()==='iptv-proxy'}).catch(()=>{});
+fetch('/__ping').then(r=>r.text()).then(t=>{proxyOK=t.trim()==='iptv-proxy';if(proxyOK)$('px').style.display='inline'}).catch(()=>{});
 load();
 </script>
 </body>

@@ -12,7 +12,7 @@ Ia hanya perlu dijalankan pada komputer anda (IP Malaysia).
 Pilihan:  --lan   benarkan telefon pada WiFi yang sama membuka  http://IP-PC:8080
           --port 9000   tukar port
 """
-import os, re, sys, socket, threading, webbrowser
+import os, re, sys, time, socket, threading, webbrowser
 import urllib.request, urllib.error
 from urllib.parse import urlparse, parse_qs, quote, urljoin
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -20,6 +20,10 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 HERE = os.path.dirname(os.path.abspath(__file__))
 UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/124.0 Safari/537.36')
+
+
+def log(code, url):
+    print('[%s] %s  %s' % (time.strftime('%H:%M:%S'), code, url[:110]), flush=True)
 
 
 def proxied(url, ref):
@@ -96,9 +100,13 @@ class Handler(BaseHTTPRequestHandler):
         try:
             resp = urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=25)
         except urllib.error.HTTPError as e:
+            log('DITOLAK %s' % e.code, url)
             return self._send(e.code, ('Pelayan asal membalas %s' % e.code).encode())
         except Exception as e:
+            log('GAGAL SAMBUNG (%s)' % e, url)
             return self._send(502, ('Gagal menyambung: %s' % e).encode())
+        if '.m3u8' in url.split('?')[0].lower():
+            log('OK %s' % resp.status, url)
         ctype = resp.headers.get('Content-Type', 'application/octet-stream')
         final = resp.geturl()
         is_pl = '.m3u8' in final.split('?')[0].lower() or 'mpegurl' in ctype.lower()
@@ -130,6 +138,45 @@ class Handler(BaseHTTPRequestHandler):
             resp.close()
 
 
+def check(src):
+    """Uji setiap saluran dalam senarai M3U dari komputer ini."""
+    if re.match(r'^https?://', src, re.I):
+        text = urllib.request.urlopen(urllib.request.Request(src, headers={'User-Agent': UA}), timeout=25).read().decode('utf-8', 'ignore')
+    else:
+        text = open(src, encoding='utf-8', errors='ignore').read()
+    chans, m = [], None
+    for l in (x.strip() for x in text.splitlines()):
+        if l.startswith('#EXTINF'):
+            m = {'name': l.split(',', 1)[-1].strip(), 'ref': ''}
+        elif m and re.match(r'^#EXTVLCOPT:\s*http-(referrer|referer)\s*=', l, re.I):
+            m['ref'] = l.split('=', 1)[1].strip()
+        elif l and not l.startswith('#') and m:
+            m['url'] = l
+            chans.append(m)
+            m = None
+    print('Menguji %d saluran dari komputer ini...\n' % len(chans))
+    for c in chans:
+        h = {'User-Agent': UA}
+        if c['ref']:
+            h['Referer'] = c['ref']
+        try:
+            r = urllib.request.urlopen(urllib.request.Request(c['url'], headers=h), timeout=15)
+            head = r.read(400).decode('utf-8', 'ignore').lstrip()
+            r.close()
+            if head.startswith('#EXTM3U'):
+                res = 'BOLEH (HLS)'
+            elif head.startswith('<'):
+                res = 'ADA tetapi format DASH/lain (tidak disokong)'
+            else:
+                res = 'ADA tetapi bukan senarai strim'
+        except urllib.error.HTTPError as e:
+            res = 'DITOLAK %s' % e.code
+        except Exception as e:
+            res = 'GAGAL SAMBUNG (%s)' % str(e)[:60]
+        print('%-34s %s%s' % (c['name'][:34], res, '   [perlu referrer]' if c['ref'] else ''))
+    print('\nSalin keputusan ini dan hantar kepada saya jika masih bermasalah.')
+
+
 def lan_ip():
     try:
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -142,6 +189,10 @@ def lan_ip():
 
 
 def main():
+    if '--check' in sys.argv:
+        i = sys.argv.index('--check')
+        check(sys.argv[i + 1] if len(sys.argv) > i + 1 else 'https://iptv-org.github.io/iptv/countries/my.m3u')
+        return
     port = 8080
     if '--port' in sys.argv:
         port = int(sys.argv[sys.argv.index('--port') + 1])
