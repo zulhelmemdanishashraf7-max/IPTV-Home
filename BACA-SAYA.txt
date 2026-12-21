@@ -1,0 +1,14 @@
+IPTV HOME - versi komputer (boleh main TV1, TV2, Okey, Berita RTM)
+
+1. Pasang Python (sekali sahaja): https://www.python.org/downloads/
+   Tandakan "Add python.exe to PATH" semasa memasang.
+2. Ekstrak semua fail dalam satu folder.
+3. Klik dua kali  Mula-IPTV.bat . Pelayar akan terbuka di http://127.0.0.1:8080
+4. Pilih saluran. Saluran yang memerlukan "referrer" akan dimainkan melalui proksi setempat.
+
+Untuk telefon: klik  Mula-IPTV-Telefon.bat , lihat alamat "Telefon (WiFi sama)" pada tetingkap hitam,
+kemudian buka alamat itu di pelayar telefon (telefon dan komputer mesti pada WiFi yang sama).
+Jika Windows bertanya tentang firewall, pilih Benarkan pada rangkaian peribadi.
+
+Nota: komputer mesti menggunakan IP Malaysia. Strim percuma boleh luar talian pada bila-bila masa.
+Tutup tetingkap hitam untuk berhenti.

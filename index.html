@@ -141,6 +141,7 @@ function parse(t){
          logo:(l.match(/tvg-logo="([^"]*)"/)||[])[1]||'',
          group:(l.match(/group-title="([^"]*)"/)||[])[1]||'Other'};
     }else if(m&&/^#EXTVLCOPT:\s*http-(referrer|referer|user-agent|origin)/i.test(l)){m.hdr=1;
+      const mm=l.match(/^#EXTVLCOPT:\s*http-(?:referrer|referer)\s*=\s*(.+)$/i);if(mm)m.ref=mm[1].trim();
     }else if(l&&!l.startsWith('#')){
       if(m){m.url=l;out.push(m);m=null}
     }
@@ -236,15 +237,16 @@ function play(c){
   favBtn();
   const v=$('v');
   if(hls){hls.destroy();hls=null}
+  const src=(proxyOK&&c.ref)?'/proxy?url='+encodeURIComponent(c.url)+'&ref='+encodeURIComponent(c.ref):c.url;
   $('del').style.display=mine.some(m=>m.url===c.url)?'inline-block':'none';
   if(window.Hls&&Hls.isSupported()&&!/\.(mp4|webm|ogg|mp3|m4v)(\?|$)/i.test(c.url)){
-    hls=new Hls();hls.loadSource(c.url);hls.attachMedia(v);
+    hls=new Hls();hls.loadSource(src);hls.attachMedia(v);
     hls.on(Hls.Events.MANIFEST_PARSED,()=>$('msg').textContent='Sedang dimainkan');
     hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal){
-      hls.destroy();hls=null;v.src=c.url;v.play().catch(()=>{});
-      $('msg').textContent=c.hdr?'Saluran ini memerlukan pengepala khas daripada penyedia, jadi ia mungkin tidak boleh dimainkan dalam pelayar web. Cuba saluran lain atau aplikasi IPTV yang menyokong pengepala.':'Pautan tidak dapat dimainkan. Siaran mungkin luar talian atau pautan bukan strim video. Untuk senarai M3U, gunakan Tetapan → Senarai saluran Malaysia.';
+      hls.destroy();hls=null;v.src=src;v.play().catch(()=>{});
+      $('msg').textContent=(proxyOK&&c.ref)?'Strim tidak dapat dimainkan walaupun melalui proksi. Ia mungkin luar talian atau hanya boleh ditonton dengan IP Malaysia.':c.hdr?'Saluran ini memerlukan pengepala khas daripada penyedia, jadi ia mungkin tidak boleh dimainkan dalam pelayar web. Cuba saluran lain atau aplikasi IPTV yang menyokong pengepala.':'Pautan tidak dapat dimainkan. Siaran mungkin luar talian atau pautan bukan strim video. Untuk senarai M3U, gunakan Tetapan → Senarai saluran Malaysia.';
     }});
-  }else{v.src=c.url;$('msg').textContent='Sedang dimainkan'}
+  }else{v.src=src;$('msg').textContent='Sedang dimainkan'}
   v.play().catch(()=>{});
   const more=$('more');more.innerHTML='';
   chans.filter(x=>x.group===c.group&&x!==c).slice(0,20).forEach(x=>more.append(card(x)));
@@ -354,6 +356,8 @@ $('del').onclick=()=>{
   mine=mine.filter(m=>m.url!==cur.url);store.set('mine',mine);
   rebuild();$('back').click();
 };
+let proxyOK=false;
+fetch('/__ping').then(r=>r.text()).then(t=>{proxyOK=t.trim()==='iptv-proxy'}).catch(()=>{});
 load();
 </script>
 </body>

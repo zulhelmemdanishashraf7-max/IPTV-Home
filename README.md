@@ -70,6 +70,17 @@ GitHub builds an Android APK automatically from this repo (Capacitor + GitHub Ac
 
 The APK is rebuilt each time `index.html` changes on `main`. It is a debug build, so Android may show a warning when installing.
 
+## Main TV1, TV2, Okey dan Berita RTM (versi komputer)
+
+Saluran RTM hanya dimainkan jika permintaan membawa "referrer" daripada pemain rasmi RTM, yang tidak boleh dihantar oleh laman web biasa. Untuk itu, repo ini ada pelayan kecil di komputer anda:
+
+1. Pasang [Python](https://www.python.org/downloads/) (tandakan *Add python.exe to PATH*).
+2. Muat turun `index.html`, `proxy_server.py` dan `Mula-IPTV.bat` ke satu folder.
+3. Klik dua kali `Mula-IPTV.bat`. Pelayar terbuka di `http://127.0.0.1:8080`.
+4. Untuk telefon pada WiFi yang sama, guna `Mula-IPTV-Telefon.bat` dan buka alamat yang dipaparkan.
+
+Pelayan ini hanya menghantar pengepala yang dinyatakan oleh senarai M3U itu sendiri. Gunakan komputer dengan IP Malaysia. Laman live demo dan APK tidak boleh guna proksi ini.
+
 ## Tips and limits
 
 - A stream link must be the real video stream (usually ending in `.m3u8`), not a website address.
