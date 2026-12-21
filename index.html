@@ -109,7 +109,7 @@ video{flex:1;min-height:0;width:100%;background:#000}
   <section class="sec">
     <h3>Senarai saluran Malaysia</h3>
     <p>Muatkan saluran TV Malaysia daripada pautan M3U atau fail senarai saluran.</p>
-    <input type="text" id="url" value="https://raw.githubusercontent.com/iptv-org/iptv/master/countries/my.m3u">
+    <input type="text" id="url" value="https://iptv-org.github.io/iptv/countries/my.m3u">
     <div class="a"><label class="btn" for="file">Pilih fail</label><input type="file" id="file" hidden accept=".m3u,.m3u8,.txt"><button class="btn pri" id="load">Muat senarai</button></div>
     <label class="chk"><input type="checkbox" id="hh"><span>Sembunyikan saluran yang memerlukan pengepala khas. Sesetengah saluran mungkin tidak boleh dimainkan dalam pelayar web.</span></label>
   </section>
@@ -294,7 +294,14 @@ async function load(){
       const body=await r.text();
       const list=parse(body);
       if(!list.length) throw new Error('Fail diterima tetapi tiada saluran M3U ditemui.');
-      setChans(list);
+      let extra=[];
+      if(url===fallback){
+        try{
+          const r2=await fetch('https://raw.githubusercontent.com/iptv-org/iptv/master/streams/bn.m3u',{mode:'cors'});
+          if(r2.ok)extra=parse(await r2.text()).map(c=>({...c,group:'Brunei'}));
+        }catch(e){}
+      }
+      setChans([...list,...extra]);
       status='';
       $('url').value=url;
       render();
