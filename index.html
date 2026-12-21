@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ms">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Simple IPTV</title>
+<title>IPTV Saluran Malaysia</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js"></script>
 <style>
 :root{--bg:#0b0e14;--card:#151a24;--line:#232b3a;--tx:#eef1f7;--mut:#8b95a8;--ac:#5b8cff;--ac2:#8b5bff}
@@ -82,39 +82,39 @@ video{flex:1;min-height:0;width:100%;background:#000}
 </head>
 <body>
 <nav>
-  <div class="logo"><i></i>IPTV</div>
-  <div class="search"><input id="q" type="text" placeholder="Search channels…"></div>
-  <button class="btn" id="set">⚙ Settings</button>
+  <div class="logo"><i></i>TV Malaysia</div>
+  <div class="search"><input id="q" type="text" placeholder="Cari saluran…" ></div>
+  <button class="btn" id="set">⚙ Tetapan</button>
 </nav>
 <div class="wrap" id="home"></div>
 
 <div id="pl">
-  <div class="bar"><button id="back">← Back</button><b id="pt"></b><button id="del">Remove</button><button id="fav">♥ Favorite</button></div>
+  <div class="bar"><button id="back">← Kembali</button><b id="pt"></b><button id="del">Remove</button><button id="fav">♥ Kegemaran</button></div>
   <video id="v" controls autoplay playsinline></video>
   <div id="msg"></div>
   <div class="more"><div class="row" id="more"></div></div>
 </div>
 
 <div id="dlg">
-<div class="bar"><button id="cx">← Back</button><b>Settings</b></div>
+<div class="bar"><button id="cx">← Back</button><b>Tetapan</b></div>
 <div class="sp">
   <section class="sec">
-    <h3>Add a channel</h3>
-    <p>Paste a direct stream link, usually ending in .m3u8.</p>
+    <h3>Tambah saluran</h3>
+    <p>Tampal pautan siaran langsung yang sah, biasanya berakhir dengan .m3u8.</p>
     <input type="text" id="surl" placeholder="https://example.com/live/stream.m3u8">
-    <input type="text" id="sname" placeholder="Channel name (optional)">
+    <input type="text" id="sname" placeholder="Nama saluran (pilihan)">
     <div id="serr"></div>
-    <div class="a"><button class="btn" id="playonly">Play only</button><button class="btn pri" id="saveplay">Save &amp; play</button></div>
+    <div class="a"><button class="btn" id="playonly">Main sahaja</button><button class="btn pri" id="saveplay">Simpan &amp; main</button></div>
   </section>
   <section class="sec">
-    <h3>Playlist</h3>
-    <p>Load a list of channels from an M3U link or a file.</p>
-    <input type="text" id="url" value="https://iptv-org.github.io/iptv/countries/my.m3u">
-    <div class="a"><label class="btn" for="file">Choose file</label><input type="file" id="file" hidden accept=".m3u,.m3u8,.txt"><button class="btn pri" id="load">Load playlist</button></div>
-    <label class="chk"><input type="checkbox" id="hh"><span>Hide channels that need special headers. They usually can’t play in a web browser.</span></label>
+    <h3>Senarai saluran Malaysia</h3>
+    <p>Muatkan saluran TV Malaysia daripada pautan M3U atau fail senarai saluran.</p>
+    <input type="text" id="url" value="https://raw.githubusercontent.com/iptv-org/iptv/master/countries/my.m3u">
+    <div class="a"><label class="btn" for="file">Pilih fail</label><input type="file" id="file" hidden accept=".m3u,.m3u8,.txt"><button class="btn pri" id="load">Muat senarai</button></div>
+    <label class="chk"><input type="checkbox" id="hh"><span>Sembunyikan saluran yang memerlukan pengepala khas. Sesetengah saluran mungkin tidak boleh dimainkan dalam pelayar web.</span></label>
   </section>
   <section class="sec">
-    <h3>My channels</h3>
+    <h3>Saluran saya</h3>
     <div id="mylist"></div>
   </section>
 </div>
@@ -128,7 +128,7 @@ const store={
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 };
 let favs=store.get('favs',[]),recent=store.get('recent',[]);
-let mine=store.get('mine',[]),base=[],hideHdr=store.get('hideHdr',true);
+let mine=store.get('mine',[]),base=[],hideHdr=store.get('hideHdr',false);
 function rebuild(){chans=[...mine,...base.filter(c=>!(hideHdr&&c.hdr))]}
 function setChans(l){base=l;group='All';rebuild()}
 
@@ -167,20 +167,20 @@ function section(title,list,asRow,count){
 }
 function render(){
   const home=$('home');home.innerHTML='';
-  if(!chans.length){home.innerHTML='<div class="empty">'+(status||'No channels yet.')+'<br><br><button class="btn pri" id="o">Load playlist</button></div>';$('o').onclick=()=>$('dlg').classList.add('show');return}
+  if(!chans.length){home.innerHTML='<div class="empty">'+(status||'Belum ada saluran. Buka Tetapan untuk memuatkan senarai saluran Malaysia.')+'<br><br><button class="btn pri" id="o">Muat senarai</button></div>';$('o').onclick=()=>$('dlg').classList.add('show');return}
   const q=$('q').value.trim().toLowerCase();
   const groups=[...new Set(chans.map(c=>c.group))].sort();
   if(q){
     const r=chans.filter(c=>c.name.toLowerCase().includes(q)).slice(0,300);
-    home.append(...section('Results for “'+q+'”',r,false));
-    if(!r.length)home.innerHTML='<div class="empty">No channels found.</div>';
+    home.append(...section('Hasil carian untuk “'+q+'”',r,false));
+    if(!r.length)home.innerHTML='<div class="empty">Tiada saluran ditemui.</div>';
     return;
   }
   // hero
   const last=byUrl(recent[0])||chans[0];
   const hero=document.createElement('div');hero.className='hero';
-  hero.innerHTML='<div class="t"><small></small><h1></h1><p></p><button class="btn pri">▶ Watch now</button></div><div class="lg"></div>';
-  hero.querySelector('small').textContent=recent[0]?'Continue watching':'Featured';
+  hero.innerHTML='<div class="t"><small></small><h1></h1><p></p><button class="btn pri">▶ Tonton sekarang</button></div><div class="lg"></div>';
+  hero.querySelector('small').textContent=recent[0]?'Sambung tontonan':'Pilihan';
   hero.querySelector('h1').textContent=last.name;
   hero.querySelector('p').textContent=last.group+' · '+chans.length+' channels available';
   hero.querySelector('button').onclick=()=>play(last);
@@ -211,19 +211,19 @@ function render(){
 function play(c){
   cur=c;
   recent=[c.url,...recent.filter(u=>u!==c.url)].slice(0,12);store.set('recent',recent);
-  $('pl').classList.add('show');$('pt').textContent=c.name;$('msg').textContent='Loading…';
+  $('pl').classList.add('show');$('pt').textContent=c.name;$('msg').textContent='Sedang memuatkan…';
   favBtn();
   const v=$('v');
   if(hls){hls.destroy();hls=null}
   $('del').style.display=mine.some(m=>m.url===c.url)?'inline-block':'none';
   if(window.Hls&&Hls.isSupported()&&!/\.(mp4|webm|ogg|mp3|m4v)(\?|$)/i.test(c.url)){
     hls=new Hls();hls.loadSource(c.url);hls.attachMedia(v);
-    hls.on(Hls.Events.MANIFEST_PARSED,()=>$('msg').textContent='Playing');
+    hls.on(Hls.Events.MANIFEST_PARSED,()=>$('msg').textContent='Sedang dimainkan');
     hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal){
       hls.destroy();hls=null;v.src=c.url;v.play().catch(()=>{});
-      $('msg').textContent=c.hdr?'This channel needs a special referrer header from its provider, so it can’t play in a web browser. Try another channel.':'Can’t play this link. It may be offline or blocked, or it may be a playlist or website instead of a video stream (use Settings → Playlist for playlists).';
+      $('msg').textContent=c.hdr?'Saluran ini memerlukan pengepala khas daripada penyedia, jadi ia mungkin tidak boleh dimainkan dalam pelayar web. Cuba saluran lain atau aplikasi IPTV yang menyokong pengepala.':'Pautan tidak dapat dimainkan. Siaran mungkin luar talian atau pautan bukan strim video. Untuk senarai M3U, gunakan Tetapan → Senarai saluran Malaysia.';
     }});
-  }else{v.src=c.url;$('msg').textContent='Playing'}
+  }else{v.src=c.url;$('msg').textContent='Sedang dimainkan'}
   v.play().catch(()=>{});
   const more=$('more');more.innerHTML='';
   chans.filter(x=>x.group===c.group&&x!==c).slice(0,20).forEach(x=>more.append(card(x)));
@@ -242,15 +242,15 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('pl').classList.c
 $('q').oninput=render;
 function renderMine(){
   const b=$('mylist');b.innerHTML='';
-  if(!mine.length){b.innerHTML='<div style="color:var(--mut);font-size:13px">No saved channels yet.</div>';return}
+  if(!mine.length){b.innerHTML='<div style="color:var(--mut);font-size:13px">Belum ada saluran disimpan.</div>';return}
   mine.forEach(m=>{
     const r=document.createElement('div');
     r.style.cssText='display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)';
     const s=document.createElement('span');
     s.style.cssText='flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';s.textContent=m.name;
-    const p=document.createElement('button');p.className='btn';p.textContent='Play';
+    const p=document.createElement('button');p.className='btn';p.textContent='Main';
     p.onclick=()=>{$('dlg').classList.remove('show');play(m)};
-    const d=document.createElement('button');d.className='btn';d.style.color='#ff6b8a';d.textContent='Delete';
+    const d=document.createElement('button');d.className='btn';d.style.color='#ff6b8a';d.textContent='Padam';
     d.onclick=()=>{mine=mine.filter(x=>x.url!==m.url);store.set('mine',mine);rebuild();renderMine();render()};
     r.append(s,p,d);b.append(r);
   });
@@ -259,29 +259,47 @@ $('hh').onchange=e=>{hideHdr=e.target.checked;store.set('hideHdr',hideHdr);rebui
 $('set').onclick=()=>{$('hh').checked=hideHdr;renderMine();$('serr').textContent='';$('dlg').classList.add('show')};
 $('cx').onclick=()=>$('dlg').classList.remove('show');
 async function load(){
-  status='Loading channels…';render();
-  try{
-    const r=await fetch($('url').value.trim());
-    setChans(parse(await r.text()));
-    status=chans.length?'':'No channels found in that playlist.';
-  }catch(e){setChans([]);status='Could not load the playlist (bad URL or blocked). Open Playlist and upload a file instead.'}
+  status='Sedang memuatkan saluran Malaysia…';render();
+  const typedUrl=$('url').value.trim();
+  const urls=[typedUrl];
+  const fallback='https://iptv-org.github.io/iptv/countries/my.m3u';
+  if(typedUrl!==fallback) urls.push(fallback);
+
+  let lastError=null;
+  for(const url of urls){
+    try{
+      const r=await fetch(url,{mode:'cors',cache:'no-store'});
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      const body=await r.text();
+      const list=parse(body);
+      if(!list.length) throw new Error('Fail diterima tetapi tiada saluran M3U ditemui.');
+      setChans(list);
+      status='';
+      $('url').value=url;
+      render();
+      return;
+    }catch(e){lastError=e;}
+  }
+  setChans([]);
+  status='Gagal memuatkan senarai: '+(lastError?.message||'Ralat rangkaian')+
+    '. Jika fail dibuka terus melalui file://, cuba gunakan pelayan web atau muat turun fail M3U dan pilih Choose file.';
   render();
 }
 $('load').onclick=()=>{$('dlg').classList.remove('show');load()};
 $('file').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
-  setChans(parse(await f.text()));status='No channels found in that file.';
+  setChans(parse(await f.text()));status='Tiada saluran ditemui dalam fail ini.';
   $('dlg').classList.remove('show');render();
 };
 function streamFromInput(){
   const u=$('surl').value.trim();
-  if(!/^https?:\/\//i.test(u)){$('serr').textContent='Enter a full URL starting with http:// or https://';return null}
+  if(!/^https?:\/\//i.test(u)){$('serr').textContent='Masukkan pautan penuh yang bermula dengan http:// atau https://';return null}
   $('serr').textContent='';
   let n=$('sname').value.trim();
   if(!n){try{n=new URL(u).hostname}catch(e){n='My channel'}}
   return{name:n,url:u,logo:'',group:'My channels'};
 }
-async function looksLikePlaylist(u){
+async function looksLikeMainlist(u){
   if(/\.m3u(\?|$)/i.test(u))return true;
   if(!/\.m3u8(\?|$)/i.test(u))return false;
   try{
@@ -293,7 +311,7 @@ async function looksLikePlaylist(u){
 }
 async function addStream(save){
   const c=streamFromInput();if(!c)return;
-  if(await looksLikePlaylist(c.url)){
+  if(await looksLikeMainlist(c.url)){
     $('url').value=c.url;$('dlg').classList.remove('show');load();return;
   }
   if(save){
