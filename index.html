@@ -165,9 +165,29 @@ function section(title,list,asRow,count){
   list.forEach(c=>box.append(card(c)));
   return [h,box];
 }
+function official(){
+  const L=[
+    ['RTMKlik','TV1, TV2, Okey, Berita RTM, Sukan, TV6 (dalam Malaysia)','https://rtmklik.rtm.gov.my/'],
+    ['MYTV Mana2','Tonton siaran langsung RTM','https://www.mana2.my/'],
+    ['Unifi TV Web','Saluran Unifi TV dalam pelayar','https://playtv.unifi.com.my/EPG/WEBTV/index.html#/channels'],
+    ['Berita RTM','Berita terkini daripada RTM','https://berita.rtm.gov.my/']
+  ];
+  const h=document.createElement('h2');h.innerHTML='<div></div><span></span>';
+  h.firstChild.textContent='Tonton rasmi (percuma)';h.lastChild.textContent='dibuka di tab baharu';
+  const box=document.createElement('div');box.className='row';
+  L.forEach(([n,d,u])=>{
+    const a=document.createElement('a');a.className='card';a.href=u;a.target='_blank';a.rel='noopener';
+    a.style.cssText='text-decoration:none;color:inherit;width:200px';
+    const im=document.createElement('div');im.className='im';im.style.cssText='aspect-ratio:auto;height:64px;font-size:22px';im.textContent='▶';
+    const b=document.createElement('b');b.textContent=n;
+    const e=document.createElement('em');e.style.whiteSpace='normal';e.textContent=d;
+    a.append(im,b,e);box.append(a);
+  });
+  return [h,box];
+}
 function render(){
   const home=$('home');home.innerHTML='';
-  if(!chans.length){home.innerHTML='<div class="empty">'+(status||'Belum ada saluran. Buka Tetapan untuk memuatkan senarai saluran Malaysia.')+'<br><br><button class="btn pri" id="o">Muat senarai</button></div>';$('o').onclick=()=>$('dlg').classList.add('show');return}
+  if(!chans.length){home.innerHTML='<div class="empty">'+(status||'Belum ada saluran. Buka Tetapan untuk memuatkan senarai saluran Malaysia.')+'<br><br><button class="btn pri" id="o">Muat senarai</button></div>';$('o').onclick=()=>$('dlg').classList.add('show');home.append(...official());return}
   const q=$('q').value.trim().toLowerCase();
   const groups=[...new Set(chans.map(c=>c.group))].sort();
   if(q){
@@ -197,6 +217,7 @@ function render(){
   if(group!=='All'){
     home.append(...section(group,chans.filter(c=>c.group===group),false));return;
   }
+  home.append(...official());
   if(mine.length)home.append(...section('My channels',mine,true));
   const fl=favs.map(byUrl).filter(Boolean);
   if(fl.length)home.append(...section('Favorites',fl,true));
